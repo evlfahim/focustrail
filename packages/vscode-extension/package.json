@@ -12,7 +12,12 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:focus-trail.start"
+    "onCommand:focus-trail.start",
+    "onCommand:focus-trail.pause",
+    "onCommand:focus-trail.resume",
+    "onCommand:focus-trail.complete",
+    "onCommand:focus-trail.cancel",
+    "onCommand:focus-trail.interrupt"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -20,6 +25,26 @@
       {
         "command": "focus-trail.start",
         "title": "FocusTrail: Start session"
+      },
+      {
+        "command": "focus-trail.pause",
+        "title": "FocusTrail: Pause session"
+      },
+      {
+        "command": "focus-trail.resume",
+        "title": "FocusTrail: Resume session"
+      },
+      {
+        "command": "focus-trail.complete",
+        "title": "FocusTrail: Complete session"
+      },
+      {
+        "command": "focus-trail.cancel",
+        "title": "FocusTrail: Cancel session"
+      },
+      {
+        "command": "focus-trail.interrupt",
+        "title": "FocusTrail: Record interruption"
       }
     ]
   },

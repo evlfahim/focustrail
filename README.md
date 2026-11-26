@@ -29,3 +29,9 @@ Step 1 (workspace scaffold) complete. See SENTRY-PLAN.md for the roadmap.
   - `SqliteStorageAdapter` — local SQLite via `node:sqlite` (experimental, Node ≥ 22.5).
 
 Both adapters implement save/get/list/delete for sessions and outcomes; deleting a session also deletes its outcomes. Tests run against both adapters in temp directories.
+
+## Step 4: Session logging
+
+- Core: `SessionService` (`packages/core/src/service.ts`) wraps the pomodoro state machine and a `StorageAdapter`; every mutation persists before returning.
+- Web: `BrowserStorageAdapter` (localStorage) + `WebApp` controller (`packages/web/src/app.ts`); `index.html` + `src/main.ts` provide a minimal UI (start/pause/resume/complete/cancel/interrupt). Run with `pnpm --filter @focus-trail/web dev`.
+- VS Code: `ExtensionController` (`packages/vscode-extension/src/controller.ts`) holds command logic (testable without the vscode API); `extension.ts` wires it to commands, status bar, and `JsonStorageAdapter` in `globalStorageUri`. Commands: `focus-trail.start|pause|resume|complete|cancel|interrupt`.

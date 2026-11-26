@@ -30,7 +30,7 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 1. Scaffold pnpm workspace (packages/core, packages/web, packages/vscode-extension) with TypeScript, vitest, lint; run `pnpm test`
 - [x] 2. Define session/outcome/weekly-rollup schema and local storage adapter (JSON/SQLite); add schema tests
 - [x] 3. Implement Pomodoro state machine in core (start/pause/complete/cancel); add unit tests
-- [ ] 4. Implement session logging from VS Code commands and web UI; persist locally; verify with `pnpm test`
+- [x] 4. Implement session logging from VS Code commands and web UI; persist locally; verify with `pnpm test`
 - [ ] 5. Add outcome capture (note, tags, files/tasks) with privacy toggles; add tests
 - [ ] 6. Implement weekly rollup generator (ISO week grouping, focus minutes, top tags, outcomes); add tests
 - [ ] 7. Implement deterministic narrative generator ('what I did' summary) with optional local-LLM hook; add tests

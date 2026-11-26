@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FocusTrail</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background:#fafafa; color:#222; }
+    button { padding: .5rem 1rem; margin: .25rem; border-radius: 6px; border: 1px solid #ccc; background:#fff; cursor:pointer; }
+    button.primary { background:#2f6fed; color:#fff; border-color:#2f6fed; }
+    .row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+    ul { padding-left: 1.25rem; }
+    .muted { color:#666; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <h1>FocusTrail</h1>
+  <p class="muted">Local-first Pomodoro recorder. Sessions persist in your browser.</p>
+  <div class="row">
+    <button id="start" class="primary">Start</button>
+    <button id="pause">Pause</button>
+    <button id="resume">Resume</button>
+    <button id="complete">Complete</button>
+    <button id="cancel">Cancel</button>
+    <button id="interrupt">Interrupt</button>
+  </div>
+  <p id="status" class="muted">No active session</p>
+  <h2>Sessions</h2>
+  <ul id="list"></ul>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
