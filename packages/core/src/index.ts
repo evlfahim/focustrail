@@ -6,3 +6,4 @@ export * from "./pomodoro.js";
 export * from "./service.js";
 export * from "./outcome.js";
 export * from "./weekly.js";
+export * from "./narrative.js";
