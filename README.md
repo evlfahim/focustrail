@@ -53,3 +53,25 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 - No network calls: core source is scanned by tests to forbid `node:http/https/net/tls/dns`, `fetch`, `XMLHttpRequest`, `WebSocket`, `axios`, `node-fetch`. The browser entry (`@focus-trail/core/browser`) contains no `node:` imports.
 - Settings: `SettingsService` (core) persists `PrivacySettings` (`includeNote`/`includeFiles`/`includeTasks`/`localOnly`) to a key-value store; web dashboard exposes include-note/files/tasks checkboxes + Save.
 - Data control: `PrivacyService` (core) — `exportAll()` produces a JSON backup of sessions + outcomes; `deleteAll()` removes everything. Web: "Export backup (JSON)" and "Delete all data" buttons. VS Code: `focus-trail.exportBackup` and `focus-trail.deleteAll` commands (delete asks for modal confirmation).
+
+## Step 12: CI, packaging, plugin guide
+
+### CI
+`.github/workflows/ci.yml` runs on push/PR: install (frozen lockfile) → lint → typecheck → test, then packages the VS Code extension and uploads the `.vsix` as a build artifact.
+
+### Packaging the VS Code extension
+- `pnpm --filter focus-trail-vscode build` — typecheck + esbuild bundle (`dist/extension.js`, `vscode` external).
+- `pnpm package:extension` (or `pnpm --filter focus-trail-vscode package`) — produces `packages/vscode-extension/focus-trail-vscode-<version>.vsix`. Install locally with `code --install-extension <file>.vsix`.
+- The extension is a thin wrapper: all logic lives in `@focus-trail/core`; the bundle inlines core, so the `.vsix` is self-contained.
+
+### Running locally
+- Web dashboard: `pnpm install && pnpm --filter @focus-trail/web dev` (or `build` + `vite preview`). Data lives in browser localStorage.
+- VS Code extension: `pnpm install && pnpm --filter focus-trail-vscode build`, then press F5 in VS Code (or install the `.vsix`). Data lives in the extension's `globalStorageUri` (`focus-trail.json`).
+- Tests: `pnpm test` (builds all packages, then vitest). Lint: `pnpm lint`. Typecheck: `pnpm typecheck`.
+
+### Turning the core into a plugin
+`@focus-trail/core` is UI-agnostic and network-free:
+- Node entry: `@focus-trail/core` (uses `node:sqlite` optionally; JSON storage by default).
+- Browser entry: `@focus-trail/core/browser` (no `node:` imports; safe for web/extension bundles).
+- Key services: `SessionService` (timer state machine + persistence), `OutcomeService` (outcome capture + sanitize), `WeeklyRollupService`/`buildWeeklyRollup` (ISO-week rollup), `NarrativeService` (deterministic 'what I did' + optional local-LLM hook), `ExportService` (HTML/Markdown/PDF), `SettingsService`, `PrivacyService`.
+- To build a new plugin: depend on `@focus-trail/core`, implement a `StorageAdapter` (or reuse `JsonStorageAdapter`/`SqliteStorageAdapter`/`BrowserStorageAdapter`), wire your UI to the services, and keep all rendering/IO in your plugin. No network calls are allowed in core (enforced by tests).
