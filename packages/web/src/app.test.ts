@@ -138,6 +138,26 @@ describe("WebApp export", () => {
     const pdf = await app.export("pdf");
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
   });
+
+  it("regenerates the narrative from sanitized data", async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    let clock = "2026-11-23T09:00:00.000Z";
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => clock, newId: () => "s1" });
+    await app.start(["deep-work"]);
+    clock = "2026-11-23T09:25:00.000Z";
+    await app.complete("s1");
+    await app.captureOutcome("s1", { note: "shipped feature", tags: ["deep-work"], files: ["src/a.ts"], tasks: ["ship"] });
+
+    const md = await app.export("markdown", { includeNote: false });
+    expect(md).not.toContain("shipped feature");
+    // narrative section must not leak the note either
+    expect(md.toLowerCase()).not.toContain("shipped feature");
+  });
 });
 
 describe("WebApp privacy/settings", () => {

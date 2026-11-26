@@ -75,7 +75,12 @@
       <button id="export-md">Export Markdown</button>
       <button id="export-pdf">Export PDF</button>
     </div>
-    <p class="muted">Privacy toggles from the outcome form apply to the export.</p>
+    <div class="row" style="margin-top:.5rem;">
+      <label><input type="checkbox" id="exp-note" checked /> include note</label>
+      <label><input type="checkbox" id="exp-files" checked /> include files</label>
+      <label><input type="checkbox" id="exp-tasks" checked /> include tasks</label>
+    </div>
+    <p class="muted">Export-time toggles. The narrative in the export is regenerated from the sanitized data — unchecking a toggle removes that content from both the outcomes and the narrative.</p>
   </section>
   <section>
     <h2>Privacy &amp; data</h2>

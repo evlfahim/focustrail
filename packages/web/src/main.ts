@@ -16,6 +16,9 @@ const tasksEl = document.getElementById("outcome-tasks") as HTMLInputElement;
 const incNoteEl = document.getElementById("inc-note") as HTMLInputElement;
 const incFilesEl = document.getElementById("inc-files") as HTMLInputElement;
 const incTasksEl = document.getElementById("inc-tasks") as HTMLInputElement;
+const expNoteEl = document.getElementById("exp-note") as HTMLInputElement;
+const expFilesEl = document.getElementById("exp-files") as HTMLInputElement;
+const expTasksEl = document.getElementById("exp-tasks") as HTMLInputElement;
 const setNoteEl = document.getElementById("set-note") as HTMLInputElement;
 const setFilesEl = document.getElementById("set-files") as HTMLInputElement;
 const setTasksEl = document.getElementById("set-tasks") as HTMLInputElement;
@@ -122,7 +125,7 @@ function download(filename: string, content: string, mime: string): void {
 }
 
 async function doExport(format: "html" | "markdown" | "pdf"): Promise<void> {
-  const privacy = { includeNote: incNoteEl.checked, includeFiles: incFilesEl.checked, includeTasks: incTasksEl.checked };
+  const privacy = { includeNote: expNoteEl.checked, includeFiles: expFilesEl.checked, includeTasks: expTasksEl.checked };
   const content = await app.export(format, privacy);
   const ext = format === "markdown" ? "md" : format;
   const mime = format === "html" ? "text/html" : format === "pdf" ? "application/pdf" : "text/markdown";
