@@ -1,4 +1,4 @@
-import { SessionService, OutcomeService, WeeklyRollupService, generateNarrative, isoWeekBounds, type FocusSession, type Outcome, type OutcomeInput, type WeeklyRollup, type Narrative } from "@focus-trail/core/browser";
+import { SessionService, OutcomeService, WeeklyRollupService, generateNarrative, ExportService, isoWeekBounds, type FocusSession, type Outcome, type OutcomeInput, type WeeklyRollup, type Narrative, type ExportOptions, type ExportPrivacy } from "@focus-trail/core/browser";
 import { BrowserStorageAdapter } from "./browser-storage.js";
 
 export interface WebAppDeps {
@@ -79,6 +79,26 @@ export class WebApp {
   async narrative(date?: string, llm?: (prompt: string) => Promise<string> | string): Promise<Narrative> {
     const rollup = await this.weekly(date);
     return generateNarrative(rollup, { llm });
+  }
+
+  /** Shareable export (html/markdown/pdf) with privacy toggles. */
+  async export(format: ExportOptions["format"], privacy: Partial<ExportPrivacy> = {}, date?: string): Promise<string> {
+    const rollup = await this.weekly(date);
+    const incNote = privacy.includeNote ?? true;
+    const incFiles = privacy.includeFiles ?? true;
+    const incTasks = privacy.includeTasks ?? true;
+    const sanitized: WeeklyRollup = {
+      ...rollup,
+      outcomes: rollup.outcomes.map((o) => ({
+        ...o,
+        note: incNote ? o.note : "",
+        files: incFiles ? o.files : [],
+        tasks: incTasks ? o.tasks : [],
+      })),
+    };
+    const narrative = await generateNarrative(sanitized);
+    const svc = new ExportService();
+    return svc.export({ rollup: sanitized, narrative: narrative.text }, { format, privacy: { includeNote: incNote, includeFiles: incFiles, includeTasks: incTasks } });
   }
 
   /** Per-day focus minutes for the week containing `date` (Mon..Sun). */

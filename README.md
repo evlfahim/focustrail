@@ -42,3 +42,9 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 - Web: `WebApp.captureOutcome` + outcome form in `index.html` (note, tags, files, tasks, include-note/files/tasks checkboxes) and an outcomes list in `main.ts`.
 - VS Code: `ExtensionController.captureOutcome` + `focus-trail.captureOutcome` command (prompts for note/tags/files/tasks) wired in `extension.ts`.
 - Tests: `packages/core/src/outcome.test.ts` (6 cases), web app test, extension controller tests.
+
+## Step 9: Shareable export
+
+- Core: `ExportService` (`packages/core/src/export.ts`) — exports a weekly rollup + narrative as sanitized HTML (escaped), Markdown, or a minimal valid PDF (Helvetica, no external deps). Privacy toggles (`includeNote`/`includeFiles`/`includeTasks`) strip fields before rendering; outcomes already sanitized by the rollup are re-applied defensively.
+- Web: `WebApp.export(format, privacy)` + Export section in the dashboard (HTML/Markdown/PDF buttons) that downloads the file; privacy toggles come from the outcome form checkboxes.
+- Tests: `packages/core/src/export.test.ts` (5 cases), web app export test.

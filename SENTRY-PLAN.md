@@ -35,7 +35,7 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 6. Implement weekly rollup generator (ISO week grouping, focus minutes, top tags, outcomes); add tests
 - [x] 7. Implement deterministic narrative generator ('what I did' summary) with optional local-LLM hook; add tests
 - [x] 8. Build local web dashboard showing weekly narrative, heatmap, and outcome list; verify in browser
-- [ ] 9. Add shareable export (sanitized HTML/Markdown/PDF) with privacy toggles; add export tests
+- [x] 9. Add shareable export (sanitized HTML/Markdown/PDF) with privacy toggles; add export tests
 - [ ] 10. Implement VS Code extension (commands, status bar, tree view) as a thin wrapper over core; verify with `pnpm --filter vscode-extension test`
 - [ ] 11. Add privacy/local-first guarantees: no network calls, export/delete data, settings; verify with tests
 - [ ] 12. Add CI, packaging, and README with how to run locally and how to turn the core into a plugin

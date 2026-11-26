@@ -109,3 +109,32 @@ describe("WebApp dashboard", () => {
     expect(days[1].minutes).toBe(0);
   });
 });
+
+describe("WebApp export", () => {
+  it("exports markdown with privacy toggles", async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    let clock = "2026-11-23T09:00:00.000Z";
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => clock, newId: () => "s1" });
+    await app.start(["deep-work"]);
+    clock = "2026-11-23T09:25:00.000Z";
+    await app.complete("s1");
+    await app.captureOutcome("s1", { note: "shipped feature", tags: ["deep-work"], files: ["src/a.ts"], tasks: ["ship"] });
+
+    const md = await app.export("markdown", { includeFiles: false });
+    expect(md).toContain("shipped feature");
+    expect(md).not.toContain("src/a.ts");
+    expect(md).toContain("ship");
+
+    const html = await app.export("html", { includeNote: false });
+    expect(html).toContain("<!DOCTYPE html>");
+    expect(html).not.toContain("shipped feature");
+
+    const pdf = await app.export("pdf");
+    expect(pdf.startsWith("%PDF-1.4")).toBe(true);
+  });
+});

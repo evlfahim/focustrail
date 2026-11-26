@@ -110,8 +110,28 @@ async function handle(action: string): Promise<void> {
   }
 }
 
+function download(filename: string, content: string, mime: string): void {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function doExport(format: "html" | "markdown" | "pdf"): Promise<void> {
+  const privacy = { includeNote: incNoteEl.checked, includeFiles: incFilesEl.checked, includeTasks: incTasksEl.checked };
+  const content = await app.export(format, privacy);
+  const ext = format === "markdown" ? "md" : format;
+  const mime = format === "html" ? "text/html" : format === "pdf" ? "application/pdf" : "text/markdown";
+  download(`focustrail-week.${ext}`, content, mime);
+}
+
 for (const id of ["start", "pause", "resume", "complete", "cancel", "interrupt", "capture"]) {
   document.getElementById(id)!.addEventListener("click", () => void handle(id));
 }
+
+document.getElementById("export-html")!.addEventListener("click", () => void doExport("html"));
+document.getElementById("export-md")!.addEventListener("click", () => void doExport("markdown"));
+document.getElementById("export-pdf")!.addEventListener("click", () => void doExport("pdf"));
 
 void refresh();
