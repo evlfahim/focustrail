@@ -110,9 +110,21 @@ function pdfEscape(s: string): string {
   return s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
+/** Transliterate to ASCII for the Type1 Helvetica font (documented limitation). */
+function toAscii(s: string): string {
+  return [...s.normalize("NFD")]
+    .map((ch) => {
+      if (ch.charCodeAt(0) < 128) return ch;
+      if (ch >= "\u0300" && ch <= "\u036f") return ""; // strip combining marks
+      return "?";
+    })
+    .join("");
+}
+
 function pdf(input: ExportInput, privacy: ExportPrivacy, title: string): string {
   const r = applyPrivacy(input.rollup, privacy);
-  const lines = [title, `Generated: ${input.generatedAt ?? new Date().toISOString()}`, "", "Summary", ...summaryLines(r), "", "What I did", input.narrative, "", ...outcomeLines(r)];
+  const rawLines = [title, `Generated: ${input.generatedAt ?? new Date().toISOString()}`, "", "Summary", ...summaryLines(r), "", "What I did", ...input.narrative.split(/\r?\n/), "", ...outcomeLines(r)];
+  const lines = rawLines.map((l) => toAscii(l));
   const contentLines: string[] = [];
   let y = 780;
   for (const line of lines) {
@@ -122,23 +134,37 @@ function pdf(input: ExportInput, privacy: ExportPrivacy, title: string): string 
     if (y < 60) break;
   }
   const stream = contentLines.join("\n");
+  const enc = new TextEncoder();
   const objects: string[] = [];
   objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   objects[2] = "<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
   objects[3] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>";
-  objects[4] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  objects[4] = `<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}\nendstream`;
   objects[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-  let pdf = "%PDF-1.4\n";
+
+  // Build the document as UTF-8 bytes so offsets/lengths are byte-accurate.
+  const parts: Uint8Array[] = [];
+  let offset = 0;
+  const push = (s: string) => {
+    const b = enc.encode(s);
+    parts.push(b);
+    offset += b.length;
+  };
   const offsets: number[] = [];
+  push("%PDF-1.4\n");
   for (let i = 1; i <= 5; i++) {
-    offsets[i] = pdf.length;
-    pdf += `${i} 0 obj\n${objects[i]}\nendobj\n`;
+    offsets[i] = offset;
+    push(`${i} 0 obj\n${objects[i]}\nendobj\n`);
   }
-  const xrefStart = pdf.length;
-  pdf += `xref\n0 6\n0000000000 65535 f \n`;
-  for (let i = 1; i <= 5; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-  pdf += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
-  return pdf;
+  const xrefStart = offset;
+  push(`xref\n0 6\n0000000000 65535 f \n`);
+  for (let i = 1; i <= 5; i++) push(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const p of parts) { out.set(p, pos); pos += p.length; }
+  return new TextDecoder().decode(out);
 }
 
 /** Shareable export: sanitized HTML/Markdown/PDF with privacy toggles. */

@@ -54,3 +54,32 @@ describe("ExportService", () => {
     expect(() => svc.export({ rollup, narrative: "n" }, { format: "docx" as never })).toThrow();
   });
 });
+
+describe("PDF export byte accuracy", () => {
+  const svc = new ExportService();
+
+  it("produces byte-accurate xref offsets for non-ASCII notes", () => {
+    const r = { ...rollup, outcomes: [{ sessionId: "s1", note: "café — emoji 🎉", tags: ["café"], files: ["src/café.ts"], tasks: ["naïve"] }] };
+    const pdf = svc.export({ rollup: r, narrative: "café narrative 🎉", generatedAt: "2026-11-29T00:00:00Z" }, { format: "pdf" });
+    expect(pdf.startsWith("%PDF-1.4")).toBe(true);
+    const bytes = new TextEncoder().encode(pdf);
+    // xref offsets must point at the object headers
+    const xrefPos = pdf.indexOf("xref\n");
+    const startxref = Number(pdf.match(/startxref\n(\d+)/)![1]);
+    expect(startxref).toBe(new TextEncoder().encode(pdf.slice(0, xrefPos)).length);
+    const lines = pdf.slice(xrefPos).split("\n");
+    for (let i = 1; i <= 5; i++) {
+      const off = Number(lines[2 + i].slice(0, 10));
+      const slice = pdf.slice(off, off + 20);
+      expect(slice.startsWith(`${i} 0 obj`)).toBe(true);
+    }
+    // Length of stream object must match actual stream bytes
+    const lenMatch = pdf.match(/\/Length (\d+)/);
+    expect(lenMatch).not.toBeNull();
+    const streamStart = pdf.indexOf("stream\n") + "stream\n".length;
+    const streamEnd = pdf.indexOf("\nendstream");
+    expect(Number(lenMatch![1])).toBe(new TextEncoder().encode(pdf.slice(streamStart, streamEnd)).length);
+    // Non-ASCII must be transliterated (ASCII-only PDF)
+    for (const b of bytes) expect(b).toBeLessThan(128);
+  });
+});

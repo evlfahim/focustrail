@@ -45,7 +45,7 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 
 ## Step 9: Shareable export
 
-- Core: `ExportService` (`packages/core/src/export.ts`) — exports a weekly rollup + narrative as sanitized HTML (escaped), Markdown, or a minimal valid PDF (Helvetica, no external deps). Privacy toggles (`includeNote`/`includeFiles`/`includeTasks`) strip fields before rendering; outcomes already sanitized by the rollup are re-applied defensively.
+- Core: `ExportService` (`packages/core/src/export.ts`) — exports a weekly rollup + narrative as sanitized HTML (escaped), Markdown, or a minimal valid PDF (Helvetica, no external deps; ASCII-transliterated — non-ASCII glyphs are replaced with '?', a documented limitation). Privacy toggles (`includeNote`/`includeFiles`/`includeTasks`) strip fields before rendering; outcomes already sanitized by the rollup are re-applied defensively.
 - Web: `WebApp.export(format, privacy)` + Export section in the dashboard (HTML/Markdown/PDF buttons) that downloads the file; privacy toggles come from the outcome form checkboxes.
 - Tests: `packages/core/src/export.test.ts` (5 cases), web app export test.
 
