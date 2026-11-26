@@ -28,6 +28,9 @@ export interface FocusSession {
   status: SessionStatus;
   interruptions: number;
   outcomeId: string | null;
+  /** Optional runtime fields used by the pomodoro state machine. */
+  pausedAt?: string | null;
+  accumulatedMs?: number;
 }
 
 export interface WeeklyRollup {
