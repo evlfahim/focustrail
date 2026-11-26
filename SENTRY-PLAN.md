@@ -27,7 +27,7 @@ TypeScript/Node (pnpm workspace): packages/core (timer, storage, rollup, narrati
 VS Code extension in packages/vscode-extension; all logic lives in packages/core so the same core can be reused by the web app and future plugins
 
 ## Steps
-- [ ] 1. Scaffold pnpm workspace (packages/core, packages/web, packages/vscode-extension) with TypeScript, vitest, lint; run `pnpm test`
+- [x] 1. Scaffold pnpm workspace (packages/core, packages/web, packages/vscode-extension) with TypeScript, vitest, lint; run `pnpm test`
 - [ ] 2. Define session/outcome/weekly-rollup schema and local storage adapter (JSON/SQLite); add schema tests
 - [ ] 3. Implement Pomodoro state machine in core (start/pause/complete/cancel); add unit tests
 - [ ] 4. Implement session logging from VS Code commands and web UI; persist locally; verify with `pnpm test`

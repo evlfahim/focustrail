@@ -1,0 +1,22 @@
+{
+  "name": "focus-trail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first Pomodoro recorder that turns focus logs into a shareable weekly narrative of outcomes",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "eslint": "^9.13.0",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.11.0"
+  }
+}
