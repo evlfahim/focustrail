@@ -18,7 +18,7 @@ Local-first Pomodoro recorder that turns focus logs into a shareable weekly narr
 - `pnpm typecheck` — tsc --noEmit in each package
 
 ## Status
-Step 1 (workspace scaffold) complete. See SENTRY-PLAN.md for the roadmap.
+All 12 planned steps are complete (see SENTRY-PLAN.md). FocusTrail is local-first: no network calls, JSON/SQLite storage, web dashboard + VS Code extension over a shared core.
 
 ## Core schema & storage (step 2)
 
@@ -35,6 +35,17 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 - Core: `SessionService` (`packages/core/src/service.ts`) wraps the pomodoro state machine and a `StorageAdapter`; every mutation persists before returning.
 - Web: `BrowserStorageAdapter` (localStorage) + `WebApp` controller (`packages/web/src/app.ts`); `index.html` + `src/main.ts` provide the dashboard: timer controls, weekly narrative (deterministic or LLM-hooked), 7-day heatmap, outcome capture form + outcomes list, session list. Run with `pnpm --filter @focus-trail/web dev` (or `build` + `vite preview`).
 - VS Code: `ExtensionController` (`packages/vscode-extension/src/controller.ts`) holds command logic (testable without the vscode API); `extension.ts` wires it to commands, status bar, and `JsonStorageAdapter` in `globalStorageUri`. Commands: `focus-trail.start|pause|resume|complete|cancel|interrupt|captureOutcome|refresh`. Status bar item shows active session state; a `focusTrail.sessions` tree view (activity bar) lists sessions newest-first with nested outcomes, refreshed on every command.
+
+## SessionService API
+
+`SessionService` (`packages/core/src/service.ts`) requires an explicit `id` and `now` on every mutating call — there are no defaults, so callers (web, VS Code, plugins) must supply them:
+
+- `start(id, now, tags?)` — create + persist a new session (`now` is an ISO string; `id` is caller-chosen, e.g. a UUID).
+- `pause(id, now)` / `resume(id, now)` / `complete(id, now)` / `cancel(id, now)` — transition an existing session; throws if `id` is unknown.
+- `interrupt(id)` — record an interruption (no `now` argument).
+- `get(id)` / `list()` / `active()` — read helpers.
+
+`now` is used for timestamps and duration math; pass the same clock source you use elsewhere (e.g. `new Date().toISOString()`).
 
 ## Step 5: Outcome capture
 
@@ -73,5 +84,5 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 `@focus-trail/core` is UI-agnostic and network-free:
 - Node entry: `@focus-trail/core` (uses `node:sqlite` optionally; JSON storage by default).
 - Browser entry: `@focus-trail/core/browser` (no `node:` imports; safe for web/extension bundles).
-- Key services: `SessionService` (timer state machine + persistence), `OutcomeService` (outcome capture + sanitize), `WeeklyRollupService`/`buildWeeklyRollup` (ISO-week rollup), `NarrativeService` (deterministic 'what I did' + optional local-LLM hook), `ExportService` (HTML/Markdown/PDF), `SettingsService`, `PrivacyService`.
+- Key services: `SessionService` (timer state machine + persistence), `OutcomeService` (outcome capture + sanitize), `WeeklyRollupService` (ISO-week rollup via `.rollup(date)`), `generateNarrative`/`deterministicNarrative` (deterministic 'what I did' + optional local-LLM hook), `ExportService` (HTML/Markdown/PDF), `SettingsService`, `PrivacyService`.
 - To build a new plugin: depend on `@focus-trail/core`, implement a `StorageAdapter` (or reuse `JsonStorageAdapter`/`SqliteStorageAdapter`/`BrowserStorageAdapter`), wire your UI to the services, and keep all rendering/IO in your plugin. No network calls are allowed in core (enforced by tests).

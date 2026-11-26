@@ -40,6 +40,6 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 11. Add privacy/local-first guarantees: no network calls, export/delete data, settings; verify with tests
 - [x] 12. Add CI, packaging, and README with how to run locally and how to turn the core into a plugin
 - [x] 13. Fix PDF export to compute byte lengths/offsets from UTF-8 bytes and handle non-ASCII glyphs (or restrict to ASCII/document limitation), with tests for non-ASCII notes.
-- [ ] 14. Update README and plugin guide to the real exports (generateNarrative/deterministicNarrative, WeeklyRollupService.rollup), fix the stale 'Step 1 complete' status, and document SessionService id/now arguments.
+- [x] 14. Update README and plugin guide to the real exports (generateNarrative/deterministicNarrative, WeeklyRollupService.rollup), fix the stale 'Step 1 complete' status, and document SessionService id/now arguments.
 - [ ] 15. Make export privacy toggles explicit in the dashboard (separate export-time toggles) and surface that the narrative is regenerated from sanitized data.
 - [ ] 16. Align CORE_VERSION with package.json, add LICENSE, and exclude the source map from the vsix.
