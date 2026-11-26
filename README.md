@@ -19,3 +19,13 @@ Local-first Pomodoro recorder that turns focus logs into a shareable weekly narr
 
 ## Status
 Step 1 (workspace scaffold) complete. See SENTRY-PLAN.md for the roadmap.
+
+## Core schema & storage (step 2)
+
+`packages/core` exports:
+- `FocusSession`, `Outcome`, `WeeklyRollup`, `OutcomePrivacy` types and validators (`validateSession`, `validateOutcome`), plus `isoWeekBounds` (ISO Monday–Sunday weeks).
+- `StorageAdapter` interface with two implementations:
+  - `JsonStorageAdapter` — plain JSON file (default, zero dependencies).
+  - `SqliteStorageAdapter` — local SQLite via `node:sqlite` (experimental, Node ≥ 22.5).
+
+Both adapters implement save/get/list/delete for sessions and outcomes; deleting a session also deletes its outcomes. Tests run against both adapters in temp directories.
