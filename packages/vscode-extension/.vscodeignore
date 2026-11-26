@@ -2,9 +2,8 @@
 .vscode-test/**
 src/**
 node_modules/**
-**/*.map
 **/*.ts
-!dist/**
+dist/*.map
 .gitignore
 esbuild.mjs
 *.vsix

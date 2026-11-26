@@ -42,4 +42,4 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 13. Fix PDF export to compute byte lengths/offsets from UTF-8 bytes and handle non-ASCII glyphs (or restrict to ASCII/document limitation), with tests for non-ASCII notes.
 - [x] 14. Update README and plugin guide to the real exports (generateNarrative/deterministicNarrative, WeeklyRollupService.rollup), fix the stale 'Step 1 complete' status, and document SessionService id/now arguments.
 - [x] 15. Make export privacy toggles explicit in the dashboard (separate export-time toggles) and surface that the narrative is regenerated from sanitized data.
-- [ ] 16. Align CORE_VERSION with package.json, add LICENSE, and exclude the source map from the vsix.
+- [x] 16. Align CORE_VERSION with package.json, add LICENSE, and exclude the source map from the vsix.

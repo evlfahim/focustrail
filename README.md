@@ -86,3 +86,6 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 - Browser entry: `@focus-trail/core/browser` (no `node:` imports; safe for web/extension bundles).
 - Key services: `SessionService` (timer state machine + persistence), `OutcomeService` (outcome capture + sanitize), `WeeklyRollupService` (ISO-week rollup via `.rollup(date)`), `generateNarrative`/`deterministicNarrative` (deterministic 'what I did' + optional local-LLM hook), `ExportService` (HTML/Markdown/PDF), `SettingsService`, `PrivacyService`.
 - To build a new plugin: depend on `@focus-trail/core`, implement a `StorageAdapter` (or reuse `JsonStorageAdapter`/`SqliteStorageAdapter`/`BrowserStorageAdapter`), wire your UI to the services, and keep all rendering/IO in your plugin. No network calls are allowed in core (enforced by tests).
+
+### License
+MIT — see [LICENSE](LICENSE).
