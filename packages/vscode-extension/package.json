@@ -17,7 +17,8 @@
     "onCommand:focus-trail.resume",
     "onCommand:focus-trail.complete",
     "onCommand:focus-trail.cancel",
-    "onCommand:focus-trail.interrupt"
+    "onCommand:focus-trail.interrupt",
+    "onCommand:focus-trail.captureOutcome"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -45,6 +46,10 @@
       {
         "command": "focus-trail.interrupt",
         "title": "FocusTrail: Record interruption"
+      },
+      {
+        "command": "focus-trail.captureOutcome",
+        "title": "FocusTrail: Capture outcome"
       }
     ]
   },

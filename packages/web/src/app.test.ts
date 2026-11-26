@@ -56,3 +56,23 @@ describe("WebApp", () => {
     expect(list).toHaveLength(1);
   });
 });
+
+describe("WebApp outcome capture", () => {
+  it("captures outcome for completed session", async () => {
+    const { BrowserStorageAdapter } = await import("./browser-storage.js");
+    const { WebApp } = await import("./app.js");
+    const store = new Map<string, string>();
+    const kv = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => "2026-11-26T10:30:00.000Z", newId: () => "s1" });
+    await app.start();
+    await app.complete("s1");
+    const o = await app.captureOutcome("s1", { note: "did work", tags: ["deep-work"] });
+    expect(o.note).toBe("did work");
+    const list = await app.listOutcomes();
+    expect(list).toHaveLength(1);
+  });
+});

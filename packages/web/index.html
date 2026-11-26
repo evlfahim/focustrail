@@ -25,8 +25,23 @@
     <button id="interrupt">Interrupt</button>
   </div>
   <p id="status" class="muted">No active session</p>
+  <h2>Capture outcome</h2>
+  <div class="row" style="flex-direction:column; align-items:stretch;">
+    <textarea id="outcome-note" rows="2" placeholder="What did you do?"></textarea>
+    <input id="outcome-tags" placeholder="tags (comma separated)" />
+    <input id="outcome-files" placeholder="files (comma separated)" />
+    <input id="outcome-tasks" placeholder="tasks (comma separated)" />
+    <div class="row">
+      <label><input type="checkbox" id="inc-note" checked /> include note</label>
+      <label><input type="checkbox" id="inc-files" /> include files</label>
+      <label><input type="checkbox" id="inc-tasks" checked /> include tasks</label>
+    </div>
+    <button id="capture">Capture outcome</button>
+  </div>
   <h2>Sessions</h2>
   <ul id="list"></ul>
+  <h2>Outcomes</h2>
+  <ul id="outcomes"></ul>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

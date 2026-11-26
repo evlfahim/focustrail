@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { SessionService, JsonStorageAdapter } from "@focus-trail/core";
+import { SessionService, OutcomeService, JsonStorageAdapter } from "@focus-trail/core";
 import { ExtensionController } from "./controller.js";
 
 let controller: ExtensionController | null = null;
@@ -11,10 +11,11 @@ function getController(context: vscode.ExtensionContext): ExtensionController {
       vscode.Uri.joinPath(context.globalStorageUri, "focus-trail.json").fsPath,
     );
     const service = new SessionService(storage);
+    const outcomes = new OutcomeService(storage);
     controller = new ExtensionController(service, {
       info: (m) => void vscode.window.showInformationMessage(m),
       error: (m) => void vscode.window.showErrorMessage(m),
-    });
+    }, undefined, undefined, outcomes);
   }
   return controller;
 }
@@ -38,6 +39,15 @@ export function activate(context: vscode.ExtensionContext): void {
     ["focus-trail.complete", (c) => c.complete()],
     ["focus-trail.cancel", (c) => c.cancel()],
     ["focus-trail.interrupt", (c) => c.interrupt()],
+    ["focus-trail.captureOutcome", async (c) => {
+      const note = await vscode.window.showInputBox({ prompt: "What did you do?", placeHolder: "Outcome note" });
+      if (note === undefined) return;
+      const tags = await vscode.window.showInputBox({ prompt: "Tags (comma separated)", placeHolder: "deep-work, bugfix" });
+      const files = await vscode.window.showInputBox({ prompt: "Files touched (comma separated)", placeHolder: "src/a.ts" });
+      const tasks = await vscode.window.showInputBox({ prompt: "Tasks (comma separated)", placeHolder: "write tests" });
+      const split = (v?: string) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      await c.captureOutcome({ note, tags: split(tags), files: split(files), tasks: split(tasks) });
+    }],
   ];
   for (const [name, fn] of cmds) {
     context.subscriptions.push(

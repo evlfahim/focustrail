@@ -62,3 +62,61 @@ describe("ExtensionController", () => {
     expect(await ctl.statusText()).toContain("active");
   });
 });
+
+describe("ExtensionController outcome capture", () => {
+  it("captures outcome for completed session", async () => {
+    const { JsonStorageAdapter, SessionService, OutcomeService } = await import("@focus-trail/core");
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "focus-trail-ext-outcome-"));
+    try {
+      const storage = new JsonStorageAdapter(join(dir, "data.json"));
+      const service = new SessionService(storage);
+      const out = new OutcomeService(storage);
+      const msgs = { info: [] as string[], error: [] as string[] };
+      const { ExtensionController } = await import("./controller.js");
+      const c = new ExtensionController(
+        service,
+        { info: (m) => msgs.info.push(m), error: (m) => msgs.error.push(m) },
+        () => "2026-11-26T10:30:00.000Z",
+        () => "s1",
+        out,
+      );
+      await c.start();
+      await c.complete();
+      const o = await c.captureOutcome({ note: "did work", tags: ["deep-work"] });
+      expect(o?.note).toBe("did work");
+      expect(msgs.info.some((m) => m.includes("outcome captured"))).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("notifies when no completed session awaits outcome", async () => {
+    const { JsonStorageAdapter, SessionService, OutcomeService } = await import("@focus-trail/core");
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "focus-trail-ext-outcome-"));
+    try {
+      const storage = new JsonStorageAdapter(join(dir, "data.json"));
+      const service = new SessionService(storage);
+      const out = new OutcomeService(storage);
+      const msgs = { info: [] as string[], error: [] as string[] };
+      const { ExtensionController } = await import("./controller.js");
+      const c = new ExtensionController(
+        service,
+        { info: (m) => msgs.info.push(m), error: (m) => msgs.error.push(m) },
+        () => "2026-11-26T10:30:00.000Z",
+        () => "s1",
+        out,
+      );
+      const o = await c.captureOutcome({ note: "x" });
+      expect(o).toBeNull();
+      expect(msgs.info.some((m) => m.includes("no completed session"))).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

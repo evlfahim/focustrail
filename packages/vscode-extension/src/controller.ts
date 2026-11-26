@@ -1,4 +1,4 @@
-import type { SessionService, FocusSession } from "@focus-trail/core";
+import type { SessionService, OutcomeService, FocusSession, Outcome, OutcomeInput } from "@focus-trail/core";
 
 export interface Notifier {
   info(message: string): void;
@@ -12,6 +12,7 @@ export class ExtensionController {
     private readonly notifier: Notifier,
     private readonly now: () => string = () => new Date().toISOString(),
     private readonly newId: () => string = () => `s-${Date.now()}`,
+    private readonly outcomes?: OutcomeService,
   ) {}
 
   async start(): Promise<FocusSession | null> {
@@ -44,6 +45,27 @@ export class ExtensionController {
 
   async interrupt(): Promise<FocusSession | null> {
     return this.withActive((svc, s) => svc.interrupt(s.id));
+  }
+
+  async captureOutcome(input: OutcomeInput): Promise<Outcome | null> {
+    if (!this.outcomes) {
+      this.notifier.error("FocusTrail: outcome capture unavailable");
+      return null;
+    }
+    const sessions = await this.service.list();
+    const completed = sessions.filter((s) => s.status === "completed" && !s.outcomeId).pop();
+    if (!completed) {
+      this.notifier.info("FocusTrail: no completed session awaiting an outcome");
+      return null;
+    }
+    try {
+      const o = await this.outcomes.add(completed.id, `o-${Date.now()}`, this.now(), input);
+      this.notifier.info(`FocusTrail: outcome captured for ${completed.id}`);
+      return o;
+    } catch (err) {
+      this.notifier.error(`FocusTrail: ${(err as Error).message}`);
+      return null;
+    }
   }
 
   async statusText(): Promise<string> {
