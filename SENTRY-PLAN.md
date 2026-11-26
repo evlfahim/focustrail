@@ -32,7 +32,7 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 3. Implement Pomodoro state machine in core (start/pause/complete/cancel); add unit tests
 - [x] 4. Implement session logging from VS Code commands and web UI; persist locally; verify with `pnpm test`
 - [x] 5. Add outcome capture (note, tags, files/tasks) with privacy toggles; add tests
-- [ ] 6. Implement weekly rollup generator (ISO week grouping, focus minutes, top tags, outcomes); add tests
+- [x] 6. Implement weekly rollup generator (ISO week grouping, focus minutes, top tags, outcomes); add tests
 - [ ] 7. Implement deterministic narrative generator ('what I did' summary) with optional local-LLM hook; add tests
 - [ ] 8. Build local web dashboard showing weekly narrative, heatmap, and outcome list; verify in browser
 - [ ] 9. Add shareable export (sanitized HTML/Markdown/PDF) with privacy toggles; add export tests
