@@ -21,6 +21,7 @@ describe("WebApp", () => {
     clock = "2026-11-26T10:00:00.000Z";
     app = new WebApp({
       storage: new BrowserStorageAdapter(kv),
+      settingsKv: kv,
       now: () => clock,
       newId: () => "test-id",
     });
@@ -51,7 +52,7 @@ describe("WebApp", () => {
 
   it("persists across adapter instances", async () => {
     await app.start();
-    const app2 = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => clock });
+    const app2 = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => clock });
     const list = await app2.list();
     expect(list).toHaveLength(1);
   });
@@ -67,7 +68,7 @@ describe("WebApp outcome capture", () => {
       setItem: (k: string, v: string) => void store.set(k, v),
       removeItem: (k: string) => void store.delete(k),
     };
-    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => "2026-11-26T10:30:00.000Z", newId: () => "s1" });
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => "2026-11-26T10:30:00.000Z", newId: () => "s1" });
     await app.start();
     await app.complete("s1");
     const o = await app.captureOutcome("s1", { note: "did work", tags: ["deep-work"] });
@@ -86,7 +87,7 @@ describe("WebApp dashboard", () => {
       removeItem: (k: string) => void store.delete(k),
     };
     let clock = "2026-11-23T09:00:00.000Z"; // Monday
-    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => clock, newId: () => "s1" });
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => clock, newId: () => "s1" });
     await app.start(["deep-work"]);
     clock = "2026-11-23T09:25:00.000Z";
     await app.complete("s1");
@@ -119,7 +120,7 @@ describe("WebApp export", () => {
       removeItem: (k: string) => void store.delete(k),
     };
     let clock = "2026-11-23T09:00:00.000Z";
-    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => clock, newId: () => "s1" });
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => clock, newId: () => "s1" });
     await app.start(["deep-work"]);
     clock = "2026-11-23T09:25:00.000Z";
     await app.complete("s1");
@@ -136,5 +137,36 @@ describe("WebApp export", () => {
 
     const pdf = await app.export("pdf");
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
+  });
+});
+
+describe("WebApp privacy/settings", () => {
+  it("loads/updates settings and exports/deletes all data", async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    let clock = "2026-11-23T09:00:00.000Z";
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), settingsKv: kv, now: () => clock, newId: () => "s1" });
+    await app.start(["deep-work"]);
+    clock = "2026-11-23T09:25:00.000Z";
+    await app.complete("s1");
+    await app.captureOutcome("s1", { note: "shipped", tasks: ["ship"] });
+
+    const s = await app.loadSettings();
+    expect(s.localOnly).toBe(true);
+    await app.updateSettings({ includeFiles: true });
+    expect((await app.loadSettings()).includeFiles).toBe(true);
+
+    const backup = JSON.parse(await app.exportAll());
+    expect(backup.sessions).toHaveLength(1);
+    expect(backup.outcomes).toHaveLength(1);
+
+    const counts = await app.deleteAll();
+    expect(counts.sessions).toBe(1);
+    expect(await app.list()).toHaveLength(0);
+    expect(await app.listOutcomes()).toHaveLength(0);
   });
 });

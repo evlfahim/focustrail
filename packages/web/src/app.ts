@@ -1,8 +1,9 @@
-import { SessionService, OutcomeService, WeeklyRollupService, generateNarrative, ExportService, isoWeekBounds, type FocusSession, type Outcome, type OutcomeInput, type WeeklyRollup, type Narrative, type ExportOptions, type ExportPrivacy } from "@focus-trail/core/browser";
+import { SessionService, OutcomeService, WeeklyRollupService, generateNarrative, ExportService, isoWeekBounds, SettingsService, PrivacyService, type FocusSession, type Outcome, type OutcomeInput, type WeeklyRollup, type Narrative, type ExportOptions, type ExportPrivacy, type PrivacySettings } from "@focus-trail/core/browser";
 import { BrowserStorageAdapter } from "./browser-storage.js";
 
 export interface WebAppDeps {
   storage: BrowserStorageAdapter;
+  settingsKv: { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
   now?: () => string;
   newId?: () => string;
 }
@@ -18,6 +19,8 @@ export class WebApp {
   readonly service: SessionService;
   readonly outcomes: OutcomeService;
   readonly storage: BrowserStorageAdapter;
+  readonly settings: SettingsService;
+  readonly privacy: PrivacyService;
   private readonly now: () => string;
   private readonly newId: () => string;
 
@@ -25,6 +28,8 @@ export class WebApp {
     this.storage = deps.storage;
     this.service = new SessionService(deps.storage);
     this.outcomes = new OutcomeService(deps.storage);
+    this.settings = new SettingsService(deps.settingsKv);
+    this.privacy = new PrivacyService(deps.storage);
     this.now = deps.now ?? (() => new Date().toISOString());
     this.newId = deps.newId ?? (() => `s-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   }
@@ -99,6 +104,26 @@ export class WebApp {
     const narrative = await generateNarrative(sanitized);
     const svc = new ExportService();
     return svc.export({ rollup: sanitized, narrative: narrative.text }, { format, privacy: { includeNote: incNote, includeFiles: incFiles, includeTasks: incTasks } });
+  }
+
+  /** Load privacy settings. */
+  async loadSettings(): Promise<PrivacySettings> {
+    return this.settings.load();
+  }
+
+  /** Update privacy settings. */
+  async updateSettings(partial: Partial<PrivacySettings>): Promise<PrivacySettings> {
+    return this.settings.update(partial);
+  }
+
+  /** Full JSON backup of all local data. */
+  async exportAll(): Promise<string> {
+    return this.privacy.exportAll();
+  }
+
+  /** Delete all local data. */
+  async deleteAll(): Promise<{ sessions: number; outcomes: number }> {
+    return this.privacy.deleteAll();
   }
 
   /** Per-day focus minutes for the week containing `date` (Mon..Sun). */

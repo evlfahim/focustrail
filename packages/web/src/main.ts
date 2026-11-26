@@ -1,7 +1,7 @@
 import { BrowserStorageAdapter } from "./browser-storage.js";
 import { WebApp } from "./app.js";
 
-const app = new WebApp({ storage: new BrowserStorageAdapter(localStorage) });
+const app = new WebApp({ storage: new BrowserStorageAdapter(localStorage), settingsKv: localStorage });
 
 const statusEl = document.getElementById("status")!;
 const listEl = document.getElementById("list")!;
@@ -16,6 +16,9 @@ const tasksEl = document.getElementById("outcome-tasks") as HTMLInputElement;
 const incNoteEl = document.getElementById("inc-note") as HTMLInputElement;
 const incFilesEl = document.getElementById("inc-files") as HTMLInputElement;
 const incTasksEl = document.getElementById("inc-tasks") as HTMLInputElement;
+const setNoteEl = document.getElementById("set-note") as HTMLInputElement;
+const setFilesEl = document.getElementById("set-files") as HTMLInputElement;
+const setTasksEl = document.getElementById("set-tasks") as HTMLInputElement;
 
 function splitList(s: string): string[] {
   return s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -126,6 +129,29 @@ async function doExport(format: "html" | "markdown" | "pdf"): Promise<void> {
   download(`focustrail-week.${ext}`, content, mime);
 }
 
+async function refreshSettings(): Promise<void> {
+  const s = await app.loadSettings();
+  setNoteEl.checked = s.includeNote;
+  setFilesEl.checked = s.includeFiles;
+  setTasksEl.checked = s.includeTasks;
+}
+
+document.getElementById("save-settings")!.addEventListener("click", async () => {
+  await app.updateSettings({ includeNote: setNoteEl.checked, includeFiles: setFilesEl.checked, includeTasks: setTasksEl.checked });
+  statusEl.textContent = "Settings saved";
+});
+
+document.getElementById("export-backup")!.addEventListener("click", async () => {
+  const backup = await app.exportAll();
+  download("focustrail-backup.json", backup, "application/json");
+});
+
+document.getElementById("delete-all")!.addEventListener("click", async () => {
+  if (!confirm("Delete ALL FocusTrail data? This cannot be undone.")) return;
+  await app.deleteAll();
+  await refresh();
+});
+
 for (const id of ["start", "pause", "resume", "complete", "cancel", "interrupt", "capture"]) {
   document.getElementById(id)!.addEventListener("click", () => void handle(id));
 }
@@ -135,3 +161,4 @@ document.getElementById("export-md")!.addEventListener("click", () => void doExp
 document.getElementById("export-pdf")!.addEventListener("click", () => void doExport("pdf"));
 
 void refresh();
+void refreshSettings();

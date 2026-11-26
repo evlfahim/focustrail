@@ -20,7 +20,9 @@
     "onCommand:focus-trail.interrupt",
     "onCommand:focus-trail.captureOutcome",
     "onView:focusTrail.sessions",
-    "onCommand:focus-trail.refresh"
+    "onCommand:focus-trail.refresh",
+    "onCommand:focus-trail.exportBackup",
+    "onCommand:focus-trail.deleteAll"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -56,6 +58,14 @@
       {
         "command": "focus-trail.refresh",
         "title": "FocusTrail: Refresh"
+      },
+      {
+        "command": "focus-trail.exportBackup",
+        "title": "FocusTrail: Export backup"
+      },
+      {
+        "command": "focus-trail.deleteAll",
+        "title": "FocusTrail: Delete all data"
       }
     ],
     "viewsContainers": {

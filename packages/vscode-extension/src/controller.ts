@@ -1,4 +1,4 @@
-import type { SessionService, OutcomeService, FocusSession, Outcome, OutcomeInput } from "@focus-trail/core";
+import type { SessionService, OutcomeService, FocusSession, Outcome, OutcomeInput, PrivacyService } from "@focus-trail/core";
 
 export interface Notifier {
   info(message: string): void;
@@ -13,6 +13,7 @@ export class ExtensionController {
     private readonly now: () => string = () => new Date().toISOString(),
     private readonly newId: () => string = () => `s-${Date.now()}`,
     private readonly outcomes?: OutcomeService,
+    private readonly privacy?: PrivacyService,
   ) {}
 
   async start(): Promise<FocusSession | null> {
@@ -66,6 +67,24 @@ export class ExtensionController {
       this.notifier.error(`FocusTrail: ${(err as Error).message}`);
       return null;
     }
+  }
+
+  async exportBackup(): Promise<string | null> {
+    if (!this.privacy) {
+      this.notifier.error("FocusTrail: backup unavailable");
+      return null;
+    }
+    return this.privacy.exportAll();
+  }
+
+  async deleteAll(): Promise<{ sessions: number; outcomes: number } | null> {
+    if (!this.privacy) {
+      this.notifier.error("FocusTrail: delete unavailable");
+      return null;
+    }
+    const counts = await this.privacy.deleteAll();
+    this.notifier.info(`FocusTrail: deleted ${counts.sessions} sessions, ${counts.outcomes} outcomes`);
+    return counts;
   }
 
   async statusText(): Promise<string> {

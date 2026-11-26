@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { SessionService, OutcomeService, JsonStorageAdapter } from "@focus-trail/core";
+import { SessionService, OutcomeService, JsonStorageAdapter, PrivacyService } from "@focus-trail/core";
 import { ExtensionController } from "./controller.js";
 import { buildTreeModel, type TreeNode } from "./tree.js";
 
@@ -14,10 +14,11 @@ function getController(context: vscode.ExtensionContext): ExtensionController {
     );
     const service = new SessionService(storage);
     const outcomes = new OutcomeService(storage);
+    const privacy = new PrivacyService(storage);
     controller = new ExtensionController(service, {
       info: (m) => void vscode.window.showInformationMessage(m),
       error: (m) => void vscode.window.showErrorMessage(m),
-    }, undefined, undefined, outcomes);
+    }, undefined, undefined, outcomes, privacy);
   }
   return controller;
 }
@@ -84,6 +85,26 @@ export function activate(context: vscode.ExtensionContext): void {
     }],
     ["focus-trail.refresh", async () => {
       treeProvider?.refresh();
+    }],
+    ["focus-trail.exportBackup", async (c) => {
+      const backup = await c.exportBackup();
+      if (!backup) return;
+      const uri = await vscode.window.showSaveDialog({
+        defaultUri: vscode.Uri.file("focustrail-backup.json"),
+        filters: { "JSON": ["json"] },
+      });
+      if (!uri) return;
+      await vscode.workspace.fs.writeFile(uri, Buffer.from(backup, "utf8"));
+      vscode.window.showInformationMessage("FocusTrail: backup saved");
+    }],
+    ["focus-trail.deleteAll", async (c) => {
+      const confirm = await vscode.window.showWarningMessage(
+        "Delete ALL FocusTrail data? This cannot be undone.",
+        { modal: true },
+        "Delete all data",
+      );
+      if (confirm !== "Delete all data") return;
+      await c.deleteAll();
     }],
   ];
   for (const [name, fn] of cmds) {

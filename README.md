@@ -48,3 +48,8 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 - Core: `ExportService` (`packages/core/src/export.ts`) — exports a weekly rollup + narrative as sanitized HTML (escaped), Markdown, or a minimal valid PDF (Helvetica, no external deps). Privacy toggles (`includeNote`/`includeFiles`/`includeTasks`) strip fields before rendering; outcomes already sanitized by the rollup are re-applied defensively.
 - Web: `WebApp.export(format, privacy)` + Export section in the dashboard (HTML/Markdown/PDF buttons) that downloads the file; privacy toggles come from the outcome form checkboxes.
 - Tests: `packages/core/src/export.test.ts` (5 cases), web app export test.
+
+## Privacy & local-first (step 11)
+- No network calls: core source is scanned by tests to forbid `node:http/https/net/tls/dns`, `fetch`, `XMLHttpRequest`, `WebSocket`, `axios`, `node-fetch`. The browser entry (`@focus-trail/core/browser`) contains no `node:` imports.
+- Settings: `SettingsService` (core) persists `PrivacySettings` (`includeNote`/`includeFiles`/`includeTasks`/`localOnly`) to a key-value store; web dashboard exposes include-note/files/tasks checkboxes + Save.
+- Data control: `PrivacyService` (core) — `exportAll()` produces a JSON backup of sessions + outcomes; `deleteAll()` removes everything. Web: "Export backup (JSON)" and "Delete all data" buttons. VS Code: `focus-trail.exportBackup` and `focus-trail.deleteAll` commands (delete asks for modal confirmation).

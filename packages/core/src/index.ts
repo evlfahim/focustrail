@@ -8,3 +8,5 @@ export * from "./outcome.js";
 export * from "./weekly.js";
 export * from "./narrative.js";
 export * from "./export.js";
+export * from "./settings.js";
+export * from "./privacy.js";

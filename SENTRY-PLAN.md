@@ -37,5 +37,5 @@ VS Code extension in packages/vscode-extension; all logic lives in packages/core
 - [x] 8. Build local web dashboard showing weekly narrative, heatmap, and outcome list; verify in browser
 - [x] 9. Add shareable export (sanitized HTML/Markdown/PDF) with privacy toggles; add export tests
 - [x] 10. Implement VS Code extension (commands, status bar, tree view) as a thin wrapper over core; verify with `pnpm --filter vscode-extension test`
-- [ ] 11. Add privacy/local-first guarantees: no network calls, export/delete data, settings; verify with tests
+- [x] 11. Add privacy/local-first guarantees: no network calls, export/delete data, settings; verify with tests
 - [ ] 12. Add CI, packaging, and README with how to run locally and how to turn the core into a plugin

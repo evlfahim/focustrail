@@ -78,6 +78,20 @@
     <p class="muted">Privacy toggles from the outcome form apply to the export.</p>
   </section>
   <section>
+    <h2>Privacy &amp; data</h2>
+    <div class="row">
+      <button id="export-backup">Export backup (JSON)</button>
+      <button id="delete-all">Delete all data</button>
+    </div>
+    <div class="row" style="margin-top:.5rem;">
+      <label><input type="checkbox" id="set-note" /> include note</label>
+      <label><input type="checkbox" id="set-files" /> include files</label>
+      <label><input type="checkbox" id="set-tasks" /> include tasks</label>
+      <button id="save-settings">Save settings</button>
+    </div>
+    <p class="muted">Local-first: no network calls. Settings apply to exports.</p>
+  </section>
+  <section>
     <h2>Sessions</h2>
     <ul id="list"></ul>
   </section>

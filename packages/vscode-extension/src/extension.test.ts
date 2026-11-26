@@ -120,3 +120,41 @@ describe("ExtensionController outcome capture", () => {
     }
   });
 });
+
+describe("ExtensionController privacy", () => {
+  it("exports backup and deletes all data", async () => {
+    const { JsonStorageAdapter, SessionService, OutcomeService, PrivacyService } = await import("@focus-trail/core");
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "focus-trail-ext-privacy-"));
+    try {
+      const storage = new JsonStorageAdapter(join(dir, "data.json"));
+      const service = new SessionService(storage);
+      const out = new OutcomeService(storage);
+      const privacy = new PrivacyService(storage);
+      const msgs = { info: [] as string[], error: [] as string[] };
+      const { ExtensionController } = await import("./controller.js");
+      const c = new ExtensionController(
+        service,
+        { info: (m) => msgs.info.push(m), error: (m) => msgs.error.push(m) },
+        () => "2026-11-26T10:00:00.000Z",
+        () => "s1",
+        out,
+        privacy,
+      );
+      await c.start();
+      await c.complete();
+      const backup = await c.exportBackup();
+      expect(backup).toBeTruthy();
+      const parsed = JSON.parse(backup!);
+      expect(parsed.sessions).toHaveLength(1);
+
+      const counts = await c.deleteAll();
+      expect(counts?.sessions).toBe(1);
+      expect(await service.list()).toHaveLength(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
