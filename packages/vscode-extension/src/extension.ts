@@ -1,9 +1,11 @@
 import * as vscode from "vscode";
 import { SessionService, OutcomeService, JsonStorageAdapter } from "@focus-trail/core";
 import { ExtensionController } from "./controller.js";
+import { buildTreeModel, type TreeNode } from "./tree.js";
 
 let controller: ExtensionController | null = null;
 let statusBar: vscode.StatusBarItem | undefined;
+let treeProvider: FocusTrailTreeProvider | undefined;
 
 function getController(context: vscode.ExtensionContext): ExtensionController {
   if (!controller) {
@@ -20,17 +22,49 @@ function getController(context: vscode.ExtensionContext): ExtensionController {
   return controller;
 }
 
-async function refreshStatusBar(context: vscode.ExtensionContext): Promise<void> {
-  if (!statusBar) return;
-  const text = await getController(context).statusText();
-  statusBar.text = `$(circle-filled) ${text}`;
-  statusBar.show();
+async function refreshAll(context: vscode.ExtensionContext): Promise<void> {
+  if (statusBar) {
+    const text = await getController(context).statusText();
+    statusBar.text = `$(circle-filled) ${text}`;
+    statusBar.show();
+  }
+  treeProvider?.refresh();
+}
+
+class FocusTrailTreeProvider implements vscode.TreeDataProvider<TreeNode> {
+  private readonly _onDidChange = new vscode.EventEmitter<TreeNode | undefined>();
+  readonly onDidChangeTreeData = this._onDidChange.event;
+  constructor(private readonly context: vscode.ExtensionContext) {}
+  refresh(): void {
+    this._onDidChange.fire(undefined);
+  }
+  async getTreeItem(node: TreeNode): Promise<vscode.TreeItem> {
+    const item = new vscode.TreeItem(node.label, vscode.TreeItemCollapsibleState.None);
+    item.description = node.description;
+    item.contextValue = node.kind;
+    return item;
+  }
+  async getChildren(): Promise<TreeNode[]> {
+    const storage = new JsonStorageAdapter(
+      vscode.Uri.joinPath(this.context.globalStorageUri, "focus-trail.json").fsPath,
+    );
+    const sessions = await new SessionService(storage).list();
+    const outcomes = await new OutcomeService(storage).list();
+    return buildTreeModel(sessions, outcomes);
+  }
 }
 
 export function activate(context: vscode.ExtensionContext): void {
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   context.subscriptions.push(statusBar);
-  void refreshStatusBar(context);
+  statusBar.command = "focus-trail.refresh";
+
+  treeProvider = new FocusTrailTreeProvider(context);
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider("focusTrail.sessions", treeProvider),
+  );
+
+  void refreshAll(context);
 
   const cmds: Array<[string, (c: ExtensionController) => Promise<unknown>]> = [
     ["focus-trail.start", (c) => c.start()],
@@ -48,12 +82,15 @@ export function activate(context: vscode.ExtensionContext): void {
       const split = (v?: string) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
       await c.captureOutcome({ note, tags: split(tags), files: split(files), tasks: split(tasks) });
     }],
+    ["focus-trail.refresh", async () => {
+      treeProvider?.refresh();
+    }],
   ];
   for (const [name, fn] of cmds) {
     context.subscriptions.push(
       vscode.commands.registerCommand(name, async () => {
         await fn(getController(context));
-        await refreshStatusBar(context);
+        await refreshAll(context);
       }),
     );
   }

@@ -18,7 +18,9 @@
     "onCommand:focus-trail.complete",
     "onCommand:focus-trail.cancel",
     "onCommand:focus-trail.interrupt",
-    "onCommand:focus-trail.captureOutcome"
+    "onCommand:focus-trail.captureOutcome",
+    "onView:focusTrail.sessions",
+    "onCommand:focus-trail.refresh"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -50,8 +52,29 @@
       {
         "command": "focus-trail.captureOutcome",
         "title": "FocusTrail: Capture outcome"
+      },
+      {
+        "command": "focus-trail.refresh",
+        "title": "FocusTrail: Refresh"
       }
-    ]
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "focusTrail",
+          "title": "FocusTrail",
+          "icon": "media/focus.svg"
+        }
+      ]
+    },
+    "views": {
+      "focusTrail": [
+        {
+          "id": "focusTrail.sessions",
+          "name": "Sessions"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
