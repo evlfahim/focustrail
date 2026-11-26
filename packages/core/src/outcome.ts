@@ -1,6 +1,6 @@
 import type { FocusSession, Outcome, OutcomePrivacy } from "./schema.js";
 import { createOutcome, validateOutcome, DEFAULT_PRIVACY } from "./schema.js";
-import type { StorageAdapter } from "./storage.js";
+import type { StorageAdapter } from "./types.js";
 
 export interface OutcomeInput {
   note?: string;

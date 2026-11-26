@@ -1,6 +1,6 @@
 import type { Outcome, WeeklyRollup } from "./schema.js";
 import { isoWeekBounds } from "./schema.js";
-import type { StorageAdapter } from "./storage.js";
+import type { StorageAdapter } from "./types.js";
 import { OutcomeService } from "./outcome.js";
 
 export class WeeklyRollupError extends Error {

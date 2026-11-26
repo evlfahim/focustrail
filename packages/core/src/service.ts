@@ -1,6 +1,6 @@
 import type { FocusSession } from "./schema.js";
 import { createSession } from "./schema.js";
-import type { StorageAdapter } from "./storage.js";
+import type { StorageAdapter } from "./types.js";
 import { start, pause, resume, complete, cancel, recordInterruption } from "./pomodoro.js";
 
 /**

@@ -6,6 +6,9 @@ const app = new WebApp({ storage: new BrowserStorageAdapter(localStorage) });
 const statusEl = document.getElementById("status")!;
 const listEl = document.getElementById("list")!;
 const outcomesEl = document.getElementById("outcomes")!;
+const narrativeEl = document.getElementById("narrative")!;
+const rollupSummaryEl = document.getElementById("rollup-summary")!;
+const heatmapEl = document.getElementById("heatmap")!;
 const noteEl = document.getElementById("outcome-note") as HTMLTextAreaElement;
 const tagsEl = document.getElementById("outcome-tags") as HTMLInputElement;
 const filesEl = document.getElementById("outcome-files") as HTMLInputElement;
@@ -18,11 +21,38 @@ function splitList(s: string): string[] {
   return s.split(",").map((x) => x.trim()).filter(Boolean);
 }
 
+function heatClass(minutes: number): string {
+  if (minutes <= 0) return "heat-0";
+  if (minutes < 30) return "heat-1";
+  if (minutes < 60) return "heat-2";
+  if (minutes < 120) return "heat-3";
+  return "heat-4";
+}
+
 async function refresh(): Promise<void> {
   const active = await app.active();
   statusEl.textContent = active
     ? `Active: ${active.id} (${active.status}) — ${active.durationMinutes} min, ${active.interruptions} interruptions`
     : "No active session";
+
+  const rollup = await app.weekly();
+  const narrative = await app.narrative();
+  narrativeEl.textContent = narrative.text;
+  rollupSummaryEl.textContent =
+    `${rollup.weekStart} → ${rollup.weekEnd} · ${rollup.focusMinutes} min · ${rollup.completedCount}/${rollup.sessionCount} completed · ${rollup.interruptions} interruptions` +
+    (rollup.topTags.length ? ` · tags: ${rollup.topTags.map((t) => `${t.tag} (${t.count})`).join(", ")}` : "");
+
+  const days = await app.weekDays();
+  heatmapEl.innerHTML = "";
+  for (const d of days) {
+    const cell = document.createElement("div");
+    cell.className = `day ${heatClass(d.minutes)}`;
+    const label = new Date(d.date + "T00:00:00Z").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+    cell.innerHTML = `<div class="min">${d.minutes}m</div><div class="d">${label}</div>`;
+    cell.title = `${d.sessions} session${d.sessions === 1 ? "" : "s"}`;
+    heatmapEl.appendChild(cell);
+  }
+
   const sessions = await app.list();
   listEl.innerHTML = "";
   for (const s of sessions.slice().reverse()) {

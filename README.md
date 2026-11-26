@@ -33,7 +33,7 @@ Both adapters implement save/get/list/delete for sessions and outcomes; deleting
 ## Step 4: Session logging
 
 - Core: `SessionService` (`packages/core/src/service.ts`) wraps the pomodoro state machine and a `StorageAdapter`; every mutation persists before returning.
-- Web: `BrowserStorageAdapter` (localStorage) + `WebApp` controller (`packages/web/src/app.ts`); `index.html` + `src/main.ts` provide a minimal UI (start/pause/resume/complete/cancel/interrupt). Run with `pnpm --filter @focus-trail/web dev`.
+- Web: `BrowserStorageAdapter` (localStorage) + `WebApp` controller (`packages/web/src/app.ts`); `index.html` + `src/main.ts` provide the dashboard: timer controls, weekly narrative (deterministic or LLM-hooked), 7-day heatmap, outcome capture form + outcomes list, session list. Run with `pnpm --filter @focus-trail/web dev` (or `build` + `vite preview`).
 - VS Code: `ExtensionController` (`packages/vscode-extension/src/controller.ts`) holds command logic (testable without the vscode API); `extension.ts` wires it to commands, status bar, and `JsonStorageAdapter` in `globalStorageUri`. Commands: `focus-trail.start|pause|resume|complete|cancel|interrupt`.
 
 ## Step 5: Outcome capture

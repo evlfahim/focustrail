@@ -76,3 +76,36 @@ describe("WebApp outcome capture", () => {
     expect(list).toHaveLength(1);
   });
 });
+
+describe("WebApp dashboard", () => {
+  it("weekly rollup + narrative + weekDays", async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    let clock = "2026-11-23T09:00:00.000Z"; // Monday
+    const app = new WebApp({ storage: new BrowserStorageAdapter(kv), now: () => clock, newId: () => "s1" });
+    await app.start(["deep-work"]);
+    clock = "2026-11-23T09:25:00.000Z";
+    await app.complete("s1");
+    await app.captureOutcome("s1", { note: "shipped feature", tags: ["deep-work"], tasks: ["ship"] });
+
+    const rollup = await app.weekly("2026-11-25");
+    expect(rollup.weekStart).toBe("2026-11-23");
+    expect(rollup.focusMinutes).toBe(25);
+    expect(rollup.completedCount).toBe(1);
+    expect(rollup.outcomes).toHaveLength(1);
+
+    const narrative = await app.narrative("2026-11-25");
+    expect(narrative.source).toBe("deterministic");
+    expect(narrative.text).toContain("25 minutes");
+
+    const days = await app.weekDays("2026-11-25");
+    expect(days).toHaveLength(7);
+    expect(days[0].date).toBe("2026-11-23");
+    expect(days[0].minutes).toBe(25);
+    expect(days[1].minutes).toBe(0);
+  });
+});

@@ -5,43 +5,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FocusTrail</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; background:#fafafa; color:#222; }
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; background:#fafafa; color:#222; }
     button { padding: .5rem 1rem; margin: .25rem; border-radius: 6px; border: 1px solid #ccc; background:#fff; cursor:pointer; }
     button.primary { background:#2f6fed; color:#fff; border-color:#2f6fed; }
     .row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
     ul { padding-left: 1.25rem; }
     .muted { color:#666; font-size:.9rem; }
+    section { background:#fff; border:1px solid #e5e5e5; border-radius:10px; padding:1rem 1.25rem; margin:1rem 0; }
+    h2 { margin-top:0; font-size:1.1rem; }
+    .narrative { font-size:1.05rem; line-height:1.5; }
+    .heatmap { display:flex; gap:.5rem; flex-wrap:wrap; }
+    .day { flex:1 1 80px; min-width:80px; border-radius:8px; padding:.5rem; text-align:center; background:#f0f0f0; }
+    .day .min { font-weight:600; }
+    .day .d { font-size:.75rem; color:#666; }
+    .heat-0 { background:#f0f0f0; }
+    .heat-1 { background:#c6e0ff; }
+    .heat-2 { background:#7fb8ff; }
+    .heat-3 { background:#2f6fed; color:#fff; }
+    .heat-4 { background:#1a3f8f; color:#fff; }
   </style>
 </head>
 <body>
   <h1>FocusTrail</h1>
   <p class="muted">Local-first Pomodoro recorder. Sessions persist in your browser.</p>
-  <div class="row">
-    <button id="start" class="primary">Start</button>
-    <button id="pause">Pause</button>
-    <button id="resume">Resume</button>
-    <button id="complete">Complete</button>
-    <button id="cancel">Cancel</button>
-    <button id="interrupt">Interrupt</button>
-  </div>
-  <p id="status" class="muted">No active session</p>
-  <h2>Capture outcome</h2>
-  <div class="row" style="flex-direction:column; align-items:stretch;">
-    <textarea id="outcome-note" rows="2" placeholder="What did you do?"></textarea>
-    <input id="outcome-tags" placeholder="tags (comma separated)" />
-    <input id="outcome-files" placeholder="files (comma separated)" />
-    <input id="outcome-tasks" placeholder="tasks (comma separated)" />
+  <section>
+    <h2>Timer</h2>
     <div class="row">
-      <label><input type="checkbox" id="inc-note" checked /> include note</label>
-      <label><input type="checkbox" id="inc-files" /> include files</label>
-      <label><input type="checkbox" id="inc-tasks" checked /> include tasks</label>
+      <button id="start" class="primary">Start</button>
+      <button id="pause">Pause</button>
+      <button id="resume">Resume</button>
+      <button id="complete">Complete</button>
+      <button id="cancel">Cancel</button>
+      <button id="interrupt">Interrupt</button>
     </div>
-    <button id="capture">Capture outcome</button>
-  </div>
-  <h2>Sessions</h2>
-  <ul id="list"></ul>
-  <h2>Outcomes</h2>
-  <ul id="outcomes"></ul>
+    <p id="status" class="muted">No active session</p>
+  </section>
+  <section>
+    <h2>Weekly narrative</h2>
+    <p id="narrative" class="narrative">Loading…</p>
+    <p id="rollup-summary" class="muted"></p>
+  </section>
+  <section>
+    <h2>This week</h2>
+    <div id="heatmap" class="heatmap"></div>
+  </section>
+  <section>
+    <h2>Capture outcome</h2>
+    <div class="row" style="flex-direction:column; align-items:stretch;">
+      <textarea id="outcome-note" rows="2" placeholder="What did you do?"></textarea>
+      <input id="outcome-tags" placeholder="tags (comma separated)" />
+      <input id="outcome-files" placeholder="files (comma separated)" />
+      <input id="outcome-tasks" placeholder="tasks (comma separated)" />
+      <div class="row">
+        <label><input type="checkbox" id="inc-note" checked /> include note</label>
+        <label><input type="checkbox" id="inc-files" /> include files</label>
+        <label><input type="checkbox" id="inc-tasks" checked /> include tasks</label>
+      </div>
+      <button id="capture">Capture outcome</button>
+    </div>
+  </section>
+  <section>
+    <h2>Outcomes</h2>
+    <ul id="outcomes"></ul>
+  </section>
+  <section>
+    <h2>Sessions</h2>
+    <ul id="list"></ul>
+  </section>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

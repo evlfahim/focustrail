@@ -1,5 +1,5 @@
-import type { FocusSession, Outcome } from "@focus-trail/core";
-import type { StorageAdapter } from "@focus-trail/core";
+import type { FocusSession, Outcome } from "@focus-trail/core/browser";
+import type { StorageAdapter } from "@focus-trail/core/browser";
 
 interface KV {
   getItem(key: string): string | null;

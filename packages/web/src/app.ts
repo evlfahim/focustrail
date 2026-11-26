@@ -1,4 +1,4 @@
-import { SessionService, OutcomeService, type FocusSession, type Outcome, type OutcomeInput } from "@focus-trail/core";
+import { SessionService, OutcomeService, WeeklyRollupService, generateNarrative, isoWeekBounds, type FocusSession, type Outcome, type OutcomeInput, type WeeklyRollup, type Narrative } from "@focus-trail/core/browser";
 import { BrowserStorageAdapter } from "./browser-storage.js";
 
 export interface WebAppDeps {
@@ -7,14 +7,22 @@ export interface WebAppDeps {
   newId?: () => string;
 }
 
+export interface DayFocus {
+  date: string; // YYYY-MM-DD
+  minutes: number;
+  sessions: number;
+}
+
 /** UI-facing controller: thin wrapper over SessionService + OutcomeService. */
 export class WebApp {
   readonly service: SessionService;
   readonly outcomes: OutcomeService;
+  readonly storage: BrowserStorageAdapter;
   private readonly now: () => string;
   private readonly newId: () => string;
 
   constructor(deps: WebAppDeps) {
+    this.storage = deps.storage;
     this.service = new SessionService(deps.storage);
     this.outcomes = new OutcomeService(deps.storage);
     this.now = deps.now ?? (() => new Date().toISOString());
@@ -59,5 +67,37 @@ export class WebApp {
 
   async active(): Promise<FocusSession | null> {
     return this.service.active();
+  }
+
+  /** Weekly rollup for the week containing `date` (defaults to now). */
+  async weekly(date?: string): Promise<WeeklyRollup> {
+    const svc = new WeeklyRollupService(this.storage);
+    return svc.rollup(date ?? this.now());
+  }
+
+  /** Deterministic (or LLM-hooked) narrative for the week. */
+  async narrative(date?: string, llm?: (prompt: string) => Promise<string> | string): Promise<Narrative> {
+    const rollup = await this.weekly(date);
+    return generateNarrative(rollup, { llm });
+  }
+
+  /** Per-day focus minutes for the week containing `date` (Mon..Sun). */
+  async weekDays(date?: string): Promise<DayFocus[]> {
+    const ref = date ?? this.now();
+    const { weekStart, weekEnd } = isoWeekBounds(new Date(ref));
+    const sessions = await this.list();
+    const days: DayFocus[] = [];
+    const start = new Date(weekStart + "T00:00:00Z");
+    const end = new Date(weekEnd + "T00:00:00Z");
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+      const key = d.toISOString().slice(0, 10);
+      const inDay = sessions.filter((s) => s.status === "completed" && s.startedAt.slice(0, 10) === key);
+      days.push({
+        date: key,
+        minutes: inDay.reduce((sum, s) => sum + s.durationMinutes, 0),
+        sessions: inDay.length,
+      });
+    }
+    return days;
   }
 }
